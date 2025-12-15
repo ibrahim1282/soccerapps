@@ -1,0 +1,17 @@
+# from workspace root
+cd football_agent_system
+
+# create & activate venv (Windows)
+python -m venv venv
+# PowerShell:
+.\\venv\\Scripts\\Activate.ps1
+# (or cmd) venv\\Scripts\\activate
+
+pip install -r ../requirements.txt
+
+# optional: switch to SQLite in settings for quick checks, then:
+python manage.py migrate
+python manage.py check
+python manage.py runserver
+
+python manage.py createsuperuser --username admin --email admin@example.com --role admin

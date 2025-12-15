@@ -1,0 +1,44 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<h1>Agents</h1>
+<form method="get" class="mb-3">
+    <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search by name or license">
+    <button type="submit" class="btn btn-primary">Search</button>
+</form>
+{% if user.role == 'admin' %}
+    <a href="{% url 'agent_create' %}" class="btn btn-success">Add Agent</a>
+{% endif %}
+<table class="table">
+    <thead><tr><th>Name</th><th>Email</th><th>License</th><th>Actions</th></tr></thead>
+    <tbody>
+        {% for agent in agents %}
+            <tr>
+                <td>{{ agent.name }}</td>
+                <td>{{ agent.contact_email }}</td>
+                <td>{{ agent.license_number }}</td>
+                <td>
+                    {% if user.role == 'admin' %}
+                        <a href="{% url 'agent_update' agent.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                        <a href="{% url 'agent_delete' agent.pk %}" class="btn btn-danger btn-sm delete-link">Delete</a>
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="4">No agents found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% if is_paginated %}
+    <nav>
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}

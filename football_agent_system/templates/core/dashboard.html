@@ -1,0 +1,48 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<h1>Dashboard - Welcome, {{ user.username }} ({{ user.role }})</h1>
+{% if user.role == 'admin' %}
+    <p>Total Players: {{ total_players }}</p>
+    <p>Total Agents: {{ total_agents }}</p>
+    <p>Total Clubs: {{ total_clubs }}</p>
+    <h2>Recent Assignments</h2>
+    <ul>
+        {% for ass in recent_assignments %}
+            <li>{{ ass.player.name }} assigned to {{ ass.agent.name }} on {{ ass.start_date }}</li>
+        {% endfor %}
+    </ul>
+    <a href="{% url 'export_players' %}" class="btn btn-primary">Export Players CSV</a>
+{% elif user.role == 'agent' %}
+    <h2>Your Assignments</h2>
+    <table class="table">
+        <thead><tr><th>Player</th><th>Start Date</th><th>End Date</th></tr></thead>
+        <tbody>
+            {% for ass in assignments %}
+                <tr><td>{{ ass.player.name }}</td><td>{{ ass.start_date }}</td><td>{{ ass.end_date|default:'Ongoing' }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% elif user.role == 'player' %}
+    <h2>Your Assignments</h2>
+    <table class="table">
+        <thead><tr><th>Agent</th><th>Start Date</th><th>End Date</th></tr></thead>
+        <tbody>
+            {% for ass in assignments %}
+                <tr><td>{{ ass.agent.name }}</td><td>{{ ass.start_date }}</td><td>{{ ass.end_date|default:'Ongoing' }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p>Your Club: {{ user.player_profile.club.name|default:'None' }}</p>
+{% elif user.role == 'club_manager' %}
+    <h2>Your Club: {{ club.name }}</h2>
+    <h3>Players</h3>
+    <table class="table">
+        <thead><tr><th>Name</th><th>Position</th><th>Age</th></tr></thead>
+        <tbody>
+            {% for player in players %}
+                <tr><td>{{ player.name }}</td><td>{{ player.position }}</td><td>{{ player.age }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+{% endblock %}

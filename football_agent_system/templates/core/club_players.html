@@ -1,0 +1,18 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<h1>Players for {{ club.name }}</h1>
+<table class="table">
+    <thead><tr><th>Name</th><th>Position</th><th>Age</th></tr></thead>
+    <tbody>
+        {% for player in players %}
+            <tr>
+                <td>{{ player.name }}</td>
+                <td>{{ player.position }}</td>
+                <td>{{ player.age }}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="3">No players in this club.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

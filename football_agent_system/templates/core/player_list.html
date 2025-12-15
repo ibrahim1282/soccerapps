@@ -1,0 +1,46 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<h1>Players</h1>
+<form method="get" class="mb-3">
+    <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search by name or position">
+    <button type="submit" class="btn btn-primary">Search</button>
+</form>
+{% if user.role in 'admin club_manager' %}
+    <a href="{% url 'player_create' %}" class="btn btn-success">Add Player</a>
+{% endif %}
+<table class="table">
+    <thead><tr><th>Name</th><th>Position</th><th>Age</th><th>Club</th><th>Actions</th></tr></thead>
+    <tbody>
+        {% for player in players %}
+            <tr>
+                <td>{{ player.name }}</td>
+                <td>{{ player.position }}</td>
+                <td>{{ player.age }}</td>
+                <td>{{ player.club.name|default:'None' }}</td>
+                <td>
+                    {% if user.role in 'admin club_manager' %}
+                        <a href="{% url 'player_update' player.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                        <a href="{% url 'player_delete' player.pk %}" class="btn btn-danger btn-sm delete-link">Delete</a>
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5">No players found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+<!-- Pagination -->
+{% if is_paginated %}
+    <nav>
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}
